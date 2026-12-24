@@ -1,5 +1,12 @@
 # AI Ops Control Center
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-10b981?style=for-the-badge)](https://developapistudio.github.io/ai-ops-control-center/)
+[![CI](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/ci.yml/badge.svg)](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/ci.yml)
+[![Deploy Demo](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml/badge.svg)](https://developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml)
+
+> **Интерактивное демо (работает без API-ключей и бэкенда):** https://developapistudio.github.io/ai-ops-control-center/  
+> В демо-режиме (`NEXT_PUBLIC_DEMO_MODE=true`) весь интерфейс работает прямо в браузере через клиентский mock-движок и `localStorage` с реальными метриками `eval/reports/eval_report.json`. Полный стек (**FastAPI + PostgreSQL + FastMCP + n8n**) запускается через Docker Compose.
+
 Продакшн-ориентированный full-stack портфолио-проект панели управления AI-агентами для квалификации и маршрутизации входящих русскоязычных обращений.
 
 **Стек:** `Next.js + TypeScript + Tailwind CSS + shadcn/ui` · `Python FastAPI` · `Official Python MCP Server (FastMCP)` · `PostgreSQL` (fallback на SQLite in-memory для `pytest`) · `n8n` · `Docker Compose` · `Eval Harness (30 golden dialogs)` · `GitHub Actions CI`.
