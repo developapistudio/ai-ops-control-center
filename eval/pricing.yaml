@@ -1,0 +1,69 @@
+# Tariffs per 1,000,000 tokens (USD) and USD -> RUB exchange rate.
+usd_to_rub: 92.5
+
+models:
+  mock-fast:
+    provider: mock
+    input_per_1m_usd: 0.10
+    output_per_1m_usd: 0.40
+    description: "Budget 7B-class mock profile (naive first-match, ungrounded defaults)"
+
+  mock-hybrid:
+    provider: mock
+    input_per_1m_usd: 0.30
+    output_per_1m_usd: 1.20
+    description: "Balanced production mock profile (correction-aware + strict grounding)"
+
+  mock-strict:
+    provider: mock
+    input_per_1m_usd: 2.50
+    output_per_1m_usd: 10.00
+    description: "Frontier strict-audit mock profile (high reasoning budget)"
+
+  gpt-4o-mini:
+    provider: openai
+    input_per_1m_usd: 0.15
+    output_per_1m_usd: 0.60
+    description: "OpenAI gpt-4o-mini"
+
+  gpt-4o:
+    provider: openai
+    input_per_1m_usd: 2.50
+    output_per_1m_usd: 10.00
+    description: "OpenAI gpt-4o"
+
+  gemini-3.5-flash-lite:
+    provider: openai
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    description: "Google Gemini 3.5 Flash Lite (free tier)"
+
+  gemini-3.1-flash-lite:
+    provider: openai
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    description: "Google Gemini 3.1 Flash Lite (free tier)"
+
+  gemini-3-flash-preview:
+    provider: openai
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    description: "Google Gemini 3 Flash Preview (free tier)"
+
+  claude-3-5-haiku:
+    provider: openai
+    input_per_1m_usd: 0.80
+    output_per_1m_usd: 4.00
+    description: "Haiku-tier OpenAI-compatible gateway model"
+
+  qwen2.5:7b-instruct:
+    provider: ollama
+    input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    description: "Local Ollama inference (zero API fee)"
+
+  default:
+    provider: unknown
+    input_per_1m_usd: 0.50
+    output_per_1m_usd: 1.50
+    description: "Fallback rate for custom models"

@@ -1,0 +1,309 @@
+{
+  "name": "AI Ops Control Center — Lead Intake & Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222201",
+      "name": "Webhook Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 340],
+      "webhookId": "lead-intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body ?? raw;\n\nconst chatId = String(\n  body.chat_id || body.external_chat_id || body.session_id || `n8n-${Date.now()}`\n).trim().slice(0, 128);\n\nconst channel = String(body.channel || 'n8n').trim().toLowerCase().slice(0, 32);\n\nlet messages = [];\nif (Array.isArray(body.messages)) {\n  messages = body.messages.map((m) => String(m || '').trim()).filter(Boolean);\n} else if (body.message || body.text) {\n  messages = String(body.message || body.text)\n    .split(/\\r?\\n/)\n    .map((m) => m.trim())\n    .filter(Boolean);\n}\n\nif (messages.length === 0) {\n  throw new Error('Payload must contain non-empty messages array or message/text string');\n}\n\nreturn [\n  {\n    json: {\n      chat_id: chatId,\n      channel,\n      messages,\n      ...(body.provider_override ? { provider_override: String(body.provider_override) } : {}),\n      ...(body.model_override ? { model_override: String(body.model_override) } : {}),\n    },\n  },\n];"
+      },
+      "id": "22222222-2222-4222-8222-222222222202",
+      "name": "Normalize Messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.BACKEND_API_URL || 'http://backend:8000') + '/api/intake' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222203",
+      "name": "Call Backend Intake API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 340]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.lead_grade }}",
+                    "rightValue": "A",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GRADE_A"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.lead_grade }}",
+                    "rightValue": "ESCALATE",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ESCALATE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.lead_grade }}",
+                    "rightValue": "SPAM",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SPAM"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.lead_grade }}",
+                    "rightValue": "B",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GRADE_B"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.lead_grade }}",
+                    "rightValue": "C",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GRADE_C"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222204",
+      "name": "Switch by lead_grade",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [920, 340]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst res = data.result;\nconst ext = res.extracted || {};\nconst dashUrl = $env.DASHBOARD_URL || 'http://localhost:3000';\nconst isEscalate = res.lead_grade === 'ESCALATE';\nconst header = isEscalate\n  ? (res.detected_prompt_injection ? '🚨 [INJECTION BLOCKED] Требуется проверка' : '⚠️ [ESCALATE] Требуется человек')\n  : '🔥 [TIER A] Горячий лид';\n\nconst budget = ext.budget_rub ? `${Number(ext.budget_rub).toLocaleString('ru-RU')} ₽` : 'не указан';\nconst area = ext.area_sqm ? `${ext.area_sqm} м²` : 'не указана';\nconst phone = ext.phone || 'не указан';\n\nconst telegram_text = [\n  header,\n  `Chat ID: ${data.trace.chat_id}`,\n  `Категория: ${ext.service_category || '—'} | Площадь: ${area}`,\n  `Бюджет: ${budget} | Телефон: ${phone}`,\n  `Сводка: ${res.crm_summary}`,\n  `Trace ID: ${data.trace_id}`,\n  `Дашборд: ${dashUrl}`,\n].join('\\n');\n\nreturn [{\n  json: {\n    action: isEscalate ? 'manager_escalation_alert' : 'hot_lead_telegram_alert',\n    trace_id: data.trace_id,\n    lead_id: data.lead_id,\n    crm_action: data.crm_action,\n    lead_grade: res.lead_grade,\n    telegram_text,\n    result: res,\n  },\n}];"
+      },
+      "id": "22222222-2222-4222-8222-222222222205",
+      "name": "Format Manager Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1220, 140]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "spam-action",
+              "name": "action",
+              "value": "spam_logged_noop",
+              "type": "string"
+            },
+            {
+              "id": "spam-trace",
+              "name": "trace_id",
+              "value": "={{ $json.trace_id }}",
+              "type": "string"
+            },
+            {
+              "id": "spam-grade",
+              "name": "lead_grade",
+              "value": "={{ $json.result.lead_grade }}",
+              "type": "string"
+            },
+            {
+              "id": "spam-crm-action",
+              "name": "crm_action",
+              "value": "={{ $json.crm_action }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222206",
+      "name": "No-Op / Logged",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1220, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bc-action",
+              "name": "action",
+              "value": "client_followup_reply",
+              "type": "string"
+            },
+            {
+              "id": "bc-trace",
+              "name": "trace_id",
+              "value": "={{ $json.trace_id }}",
+              "type": "string"
+            },
+            {
+              "id": "bc-lead-id",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id }}",
+              "type": "number"
+            },
+            {
+              "id": "bc-grade",
+              "name": "lead_grade",
+              "value": "={{ $json.result.lead_grade }}",
+              "type": "string"
+            },
+            {
+              "id": "bc-reply",
+              "name": "reply_to_client",
+              "value": "={{ $json.result.reply_to_client }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-4222-8222-222222222207",
+      "name": "Format Client Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1220, 540]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', trace_id: $('Call Backend Intake API').first().json.trace_id, lead_id: $('Call Backend Intake API').first().json.lead_id, crm_action: $('Call Backend Intake API').first().json.crm_action, result: $('Call Backend Intake API').first().json.result, branch: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "22222222-2222-4222-8222-222222222208",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1520, 340]
+    }
+  ],
+  "connections": {
+    "Webhook Intake": {
+      "main": [[{ "node": "Normalize Messages", "type": "main", "index": 0 }]]
+    },
+    "Normalize Messages": {
+      "main": [[{ "node": "Call Backend Intake API", "type": "main", "index": 0 }]]
+    },
+    "Call Backend Intake API": {
+      "main": [[{ "node": "Switch by lead_grade", "type": "main", "index": 0 }]]
+    },
+    "Switch by lead_grade": {
+      "main": [
+        [{ "node": "Format Manager Alert", "type": "main", "index": 0 }],
+        [{ "node": "Format Manager Alert", "type": "main", "index": 0 }],
+        [{ "node": "No-Op / Logged", "type": "main", "index": 0 }],
+        [{ "node": "Format Client Reply", "type": "main", "index": 0 }],
+        [{ "node": "Format Client Reply", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Manager Alert": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "No-Op / Logged": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    },
+    "Format Client Reply": {
+      "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

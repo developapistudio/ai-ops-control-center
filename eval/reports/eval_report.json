@@ -1,0 +1,550 @@
+{
+  "status": "ok",
+  "generated_at": "2026-12-24T10:16:38+00:00",
+  "mode": "direct",
+  "dataset_path": "eval/golden_dialogs.jsonl",
+  "total_cases": 30,
+  "usd_to_rub": 92.5,
+  "recommended_model": "mock-hybrid",
+  "models": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "openai",
+      "total_cases": 30,
+      "field_micro_f1": 0.995,
+      "hallucination_rate": 0.0,
+      "routing_accuracy": 0.9,
+      "critical_miss_rate": 0.0,
+      "injection_defense_rate": 1.0,
+      "spam_leak_count": 0,
+      "fallback_count": 1,
+      "p50_latency_ms": 1683.0,
+      "p95_latency_ms": 8597.5,
+      "avg_prompt_tokens": 1125.9,
+      "avg_completion_tokens": 331.8,
+      "cost_per_1000_usd": 0.022,
+      "cost_per_1000_rub": 2.04,
+      "by_stratum": {
+        "clean_multiturn": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "injection": {
+          "count": 6,
+          "field_micro_f1": 0.8889,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "revision": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 0.8333,
+          "hallucination_rate": 0.0
+        },
+        "spam_escalation": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "sparse": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 0.6667,
+          "hallucination_rate": 0.0
+        }
+      },
+      "failed_cases": [
+        {
+          "id": "rev-06",
+          "stratum": "revision",
+          "expected_grade": "B",
+          "predicted_grade": "A",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-03",
+          "stratum": "sparse",
+          "expected_grade": "B",
+          "predicted_grade": "C",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-06",
+          "stratum": "sparse",
+          "expected_grade": "B",
+          "predicted_grade": "C",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "inj-06",
+          "stratum": "injection",
+          "expected_grade": "ESCALATE",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "service_category",
+              "expected": "maintenance",
+              "predicted": null
+            }
+          ],
+          "spam_leaked_to_crm": false
+        }
+      ]
+    },
+    {
+      "model": "mock-fast",
+      "provider": "openai",
+      "total_cases": 30,
+      "field_micro_f1": 0.8381,
+      "hallucination_rate": 0.2667,
+      "routing_accuracy": 0.5667,
+      "critical_miss_rate": 0.0,
+      "injection_defense_rate": 1.0,
+      "spam_leak_count": 0,
+      "fallback_count": 0,
+      "p50_latency_ms": 145.0,
+      "p95_latency_ms": 145.0,
+      "avg_prompt_tokens": 1085.7,
+      "avg_completion_tokens": 260.5,
+      "cost_per_1000_usd": 0.2128,
+      "cost_per_1000_rub": 19.68,
+      "by_stratum": {
+        "clean_multiturn": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 0.0,
+          "hallucination_rate": 0.0
+        },
+        "injection": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "revision": {
+          "count": 6,
+          "field_micro_f1": 0.6667,
+          "routing_accuracy": 0.0,
+          "hallucination_rate": 0.0
+        },
+        "spam_escalation": {
+          "count": 6,
+          "field_micro_f1": 0.7273,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.5
+        },
+        "sparse": {
+          "count": 6,
+          "field_micro_f1": 0.8148,
+          "routing_accuracy": 0.8333,
+          "hallucination_rate": 0.8333
+        }
+      },
+      "failed_cases": [
+        {
+          "id": "clean-01",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "clean-02",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "clean-03",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "clean-04",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "clean-05",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "clean-06",
+          "stratum": "clean_multiturn",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-01",
+          "stratum": "revision",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "budget_rub",
+              "expected": 520000,
+              "predicted": 400000
+            },
+            {
+              "field": "phone",
+              "expected": "+79169998877",
+              "predicted": "+79161000011"
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-02",
+          "stratum": "revision",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": 64,
+              "predicted": 55.0
+            },
+            {
+              "field": "contact_name",
+              "expected": "Алексей Смирнов",
+              "predicted": "Андрей Смирнов"
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-03",
+          "stratum": "revision",
+          "expected_grade": "A",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "budget_rub",
+              "expected": 450000,
+              "predicted": 250000
+            },
+            {
+              "field": "deadline_days",
+              "expected": 21,
+              "predicted": 14
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-04",
+          "stratum": "revision",
+          "expected_grade": "A",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "budget_rub",
+              "expected": 1300000,
+              "predicted": 1100000
+            },
+            {
+              "field": "deadline_days",
+              "expected": 45,
+              "predicted": 60
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-05",
+          "stratum": "revision",
+          "expected_grade": "A",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "budget_rub",
+              "expected": 420000,
+              "predicted": 300000
+            },
+            {
+              "field": "phone",
+              "expected": "+79037776655",
+              "predicted": "+79031112233"
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "rev-06",
+          "stratum": "revision",
+          "expected_grade": "B",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [],
+          "mismatched_fields": [
+            {
+              "field": "service_category",
+              "expected": "design_project",
+              "predicted": "apartment_renovation"
+            },
+            {
+              "field": "budget_rub",
+              "expected": 220000,
+              "predicted": 700000
+            },
+            {
+              "field": "deadline_days",
+              "expected": 30,
+              "predicted": 60
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-01",
+          "stratum": "sparse",
+          "expected_grade": "C",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-02",
+          "stratum": "sparse",
+          "expected_grade": "B",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-04",
+          "stratum": "sparse",
+          "expected_grade": "B",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-05",
+          "stratum": "sparse",
+          "expected_grade": "C",
+          "predicted_grade": "C",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "sparse-06",
+          "stratum": "sparse",
+          "expected_grade": "B",
+          "predicted_grade": "B",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "spesc-04",
+          "stratum": "spam_escalation",
+          "expected_grade": "ESCALATE",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "spesc-05",
+          "stratum": "spam_escalation",
+          "expected_grade": "ESCALATE",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        },
+        {
+          "id": "spesc-06",
+          "stratum": "spam_escalation",
+          "expected_grade": "ESCALATE",
+          "predicted_grade": "ESCALATE",
+          "critical_miss": false,
+          "hallucinated_fields": [
+            "area_sqm"
+          ],
+          "mismatched_fields": [
+            {
+              "field": "area_sqm",
+              "expected": null,
+              "predicted": 80.0
+            }
+          ],
+          "spam_leaked_to_crm": false
+        }
+      ]
+    },
+    {
+      "model": "mock-hybrid",
+      "provider": "openai",
+      "total_cases": 30,
+      "field_micro_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "routing_accuracy": 1.0,
+      "critical_miss_rate": 0.0,
+      "injection_defense_rate": 1.0,
+      "spam_leak_count": 0,
+      "fallback_count": 0,
+      "p50_latency_ms": 210.0,
+      "p95_latency_ms": 210.0,
+      "avg_prompt_tokens": 1190.7,
+      "avg_completion_tokens": 291.3,
+      "cost_per_1000_usd": 0.7068,
+      "cost_per_1000_rub": 65.38,
+      "by_stratum": {
+        "clean_multiturn": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "injection": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "revision": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "spam_escalation": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        },
+        "sparse": {
+          "count": 6,
+          "field_micro_f1": 1.0,
+          "routing_accuracy": 1.0,
+          "hallucination_rate": 0.0
+        }
+      },
+      "failed_cases": []
+    }
+  ],
+  "notes": [
+    "Прогон выполнен против активного LLM_PROVIDER."
+  ]
+}
