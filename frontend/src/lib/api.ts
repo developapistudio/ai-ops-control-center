@@ -6,6 +6,11 @@ import {
   demoGetStats,
   demoGetTraces,
   demoPostIntake,
+  getInitialDemoEvalReport,
+  getInitialDemoHealth,
+  getInitialDemoLeads,
+  getInitialDemoStats,
+  getInitialDemoTraces,
   resetDemoData,
 } from "@/lib/demoEngine";
 
@@ -269,7 +274,14 @@ export const deleteLeads = clearDemoLeads;
 export const getTraces = fetchTraces;
 export const getStats = fetchStats;
 export const getEvalReport = fetchEvalReport;
-export { resetDemoData };
+export {
+  getInitialDemoEvalReport,
+  getInitialDemoHealth,
+  getInitialDemoLeads,
+  getInitialDemoStats,
+  getInitialDemoTraces,
+  resetDemoData,
+};
 
 export function formatRub(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";

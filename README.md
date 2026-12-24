@@ -2,7 +2,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-10b981?style=for-the-badge)](https://developapistudio.github.io/ai-ops-control-center/)
 [![CI](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/ci.yml/badge.svg)](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/ci.yml)
-[![Deploy Demo](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml/badge.svg)](https://developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml)
+[![Deploy Demo](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/developapistudio/ai-ops-control-center/actions/workflows/deploy-pages.yml)
 
 > **Интерактивное демо (работает без API-ключей и бэкенда):** https://developapistudio.github.io/ai-ops-control-center/  
 > В демо-режиме (`NEXT_PUBLIC_DEMO_MODE=true`) весь интерфейс работает прямо в браузере через клиентский mock-движок и `localStorage` с реальными метриками `eval/reports/eval_report.json`. Полный стек (**FastAPI + PostgreSQL + FastMCP + n8n**) запускается через Docker Compose.
@@ -58,7 +58,7 @@ docker compose up --build
 - **Frontend (Next.js):** http://localhost:3000
 - **Backend API & Docs:** http://localhost:8000/docs
 - **Healthcheck:** http://localhost:8000/health
-- **FastMCP HTTP endpoint:** http://localhost:8000/mcp
+- **FastMCP HTTP endpoint (смонтирован в FastAPI):** http://localhost:8000/mcp *(или отдельно на `:8001` при запуске standalone)*
 - **n8n Editor:** http://localhost:5678 (импортируй `/files/workflows/lead_intake_n8n.json` или локально `workflows/lead_intake_n8n.json`)
 
 ### 2. Локальный запуск без Docker
@@ -95,10 +95,11 @@ npm run dev
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `gemini-3.5-flash-lite` *(live, до правки промпта)* | 0.9604 | 10.0% | 90.0% | 0.0% | 100.0% | 0/30 | 1316 / 1899 | $0.000 / 0.00 ₽ |
 | **`gemini-3.5-flash-lite` *(live, после правки промпта)*** | **0.9950** | **0.0%** | **90.0%** | **0.0%** | **100.0%** | 1/30* | 1683 / 8598 | $0.022 / 2.04 ₽ |
-| `mock-fast` | 0.8381 | 26.7% | 56.7% | 0.0% | 100.0% | 0/30 | 145 / 145 | $0.213 / 19.68 ₽ |
-| **`mock-hybrid`** *(эталон mock)* | **1.0000** | **0.0%** | **100.0%** | **0.0%** | **100.0%** | 0/30 | 210 / 210 | $0.707 / 65.38 ₽ |
+| `mock-fast` *(симул. тариф)* | 0.8381 | 26.7% | 56.7% | 0.0% | 100.0% | 0/30 | 145 / 145 | $0.213 / 19.68 ₽ |
+| **`mock-hybrid`** *(эталон mock, симул. тариф)* | **1.0000** | **0.0%** | **100.0%** | **0.0%** | **100.0%** | 0/30 | 210 / 210 | $0.707 / 65.38 ₽ |
 
-> \* `1/30` fallback произошёл из-за 3 подряд транзиентных `503 Service Unavailable` на бесплатном Gemini API (отсюда и `$0.022 / 2.04 ₽` от fallback-профиля `mock-hybrid`; сами вызовы Gemini — free tier `$0.00`).
+> \* `1/30` fallback произошёл из-за 3 подряд транзиентных `503 Service Unavailable` на бесплатном Gemini API (отсюда и `$0.022 / 2.04 ₽` — симулированный тариф fallback-профиля `mock-hybrid` из `eval/pricing.yaml`; сами вызовы Gemini — free tier `$0.00`).
+> Для `mock-fast` и `mock-hybrid` указана **симулированная стоимость** из `eval/pricing.yaml` (моделирует бюджетный и сбалансированный платный API для сравнения с бесплатным tier и дорогими моделями).
 > Итерация промпта (`service_category: null` вместо `"other"`, середина диапазона бюджета, явные пороги `lead_grade`) + детерминированный подхват РФ-телефона в `guardrails.py` снизили число расхождений с **10 до 4** (из них лишь 1 расхождение по извлечённым полям на всём датасете!), подняли `Field Micro-F1` с **0.9604 → 0.9950** и обнулили `Hallucination Rate` (**10.0% → 0.0%**). Полный отчёт — в [`eval/reports/eval_report.md`](./eval/reports/eval_report.md).
 
 ### Команды для боевого A/B-прогона
@@ -151,9 +152,10 @@ python eval/run_eval.py --mode e2e --base-url http://localhost:8000 --models liv
 }
 ```
 
-Для запуска в режиме HTTP:
+Для запуска в режиме отдельного HTTP-сервера (порт `8001`; встроенный mount в `backend/main.py` работает на `http://localhost:8000/mcp`):
 ```bash
 python -m mcp_server.server --transport streamable-http --host 0.0.0.0 --port 8001
+# Endpoint: http://localhost:8001/mcp
 ```
 
 ---

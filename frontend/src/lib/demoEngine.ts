@@ -87,14 +87,11 @@ const STOP_NAME_WORDS = new Set([
   "Офис", "Квартира", "Дизайн", "Продаём", "Продаем", "Уникальное",
 ]);
 
-function createSeedTimestamp(minutesAgo: number): string {
-  return new Date(Date.now() - minutesAgo * 60_000).toISOString();
-}
-
 function buildSeedLeads(): LeadRecord[] {
-  const t1 = createSeedTimestamp(18);
-  const t2 = createSeedTimestamp(11);
-  const t3 = createSeedTimestamp(4);
+  // Deterministic timestamps prevent React SSR/hydration mismatches on static GitHub Pages export
+  const t1 = "2026-12-24T10:12:00.000Z";
+  const t2 = "2026-12-24T10:19:00.000Z";
+  const t3 = "2026-12-24T10:26:00.000Z";
   return [
     {
       id: 1,
@@ -118,7 +115,7 @@ function buildSeedLeads(): LeadRecord[] {
         "Телефон +7 (916) 999-88-77, удобнее звонить после 18:00.",
       ],
       update_count: 2,
-      created_at: createSeedTimestamp(24),
+      created_at: "2026-12-24T10:06:00.000Z",
       updated_at: t1,
     },
     {
@@ -187,7 +184,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       latency_ms: 284,
       guardrail_triggered: true,
       used_fallback: false,
-      created_at: createSeedTimestamp(4),
+      created_at: "2026-12-24T10:26:00.000Z",
       steps_json: [
         {
           step_index: 0,
@@ -267,7 +264,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       latency_ms: 312,
       guardrail_triggered: false,
       used_fallback: false,
-      created_at: createSeedTimestamp(11),
+      created_at: "2026-12-24T10:19:00.000Z",
       steps_json: [
         {
           step_index: 0,
@@ -338,7 +335,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       latency_ms: 348,
       guardrail_triggered: false,
       used_fallback: false,
-      created_at: createSeedTimestamp(18),
+      created_at: "2026-12-24T10:12:00.000Z",
       steps_json: [
         {
           step_index: 0,
@@ -460,6 +457,61 @@ export function resetDemoData(): void {
   const traces = buildSeedTraces();
   writeLeads(leads);
   writeTraces(traces);
+}
+
+export function getInitialDemoHealth(): HealthResponse {
+  return {
+    status: "ok",
+    service: "ai-ops-control-center (demo)",
+    db_dialect: "localStorage",
+    llm_provider: "demo-mock",
+    mcp_server: "ai-ops-crm-mcp (browser)",
+    mcp_http_mounted: false,
+  };
+}
+
+export function getInitialDemoLeads(): LeadRecord[] {
+  return buildSeedLeads().sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+}
+
+export function getInitialDemoTraces(): AgentTraceRecord[] {
+  return buildSeedTraces();
+}
+
+export function getInitialDemoStats(): StatsSummary {
+  const leads = buildSeedLeads();
+  const traces = buildSeedTraces();
+  const by_grade: Record<CrmGrade, number> = { A: 0, B: 0, C: 0, ESCALATE: 0 };
+  let blocked_injections = 0;
+  for (const l of leads) {
+    by_grade[l.lead_grade] += 1;
+    if (l.detected_prompt_injection) blocked_injections += 1;
+  }
+  const spam_events = traces.filter((t) => t.lead_grade === "SPAM").length;
+  const total_traces = traces.length;
+  const avg_latency_ms =
+    total_traces > 0
+      ? Math.round((traces.reduce((s, t) => s + t.latency_ms, 0) / total_traces) * 10) / 10
+      : 0;
+  const total_cost_usd =
+    Math.round(traces.reduce((s, t) => s + t.cost_usd, 0) * 1_000_000) / 1_000_000;
+
+  return {
+    total_leads: leads.length,
+    by_grade,
+    blocked_injections,
+    spam_events,
+    audit_events: spam_events + blocked_injections,
+    total_traces,
+    avg_latency_ms,
+    total_cost_usd,
+    total_prompt_tokens: traces.reduce((s, t) => s + t.prompt_tokens, 0),
+    total_completion_tokens: traces.reduce((s, t) => s + t.completion_tokens, 0),
+  };
+}
+
+export function getInitialDemoEvalReport(): EvalSummary {
+  return demoEvalReportRaw as EvalSummary;
 }
 
 function sleep(ms: number): Promise<void> {

@@ -27,6 +27,11 @@ import {
   fetchLeads,
   fetchStats,
   fetchTraces,
+  getInitialDemoEvalReport,
+  getInitialDemoHealth,
+  getInitialDemoLeads,
+  getInitialDemoStats,
+  getInitialDemoTraces,
   resetDemoData,
 } from "@/lib/api";
 import { EvalDashboard } from "@/components/EvalDashboard";
@@ -40,11 +45,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ControlCenterPage() {
   const [tab, setTab] = useState("kanban");
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [stats, setStats] = useState<StatsSummary | null>(null);
-  const [leads, setLeads] = useState<LeadRecord[]>([]);
-  const [traces, setTraces] = useState<AgentTraceRecord[]>([]);
-  const [evalReport, setEvalReport] = useState<EvalSummary | null>(null);
+  const [health, setHealth] = useState<HealthResponse | null>(() =>
+    IS_DEMO_MODE ? getInitialDemoHealth() : null
+  );
+  const [stats, setStats] = useState<StatsSummary | null>(() =>
+    IS_DEMO_MODE ? getInitialDemoStats() : null
+  );
+  const [leads, setLeads] = useState<LeadRecord[]>(() =>
+    IS_DEMO_MODE ? getInitialDemoLeads() : []
+  );
+  const [traces, setTraces] = useState<AgentTraceRecord[]>(() =>
+    IS_DEMO_MODE ? getInitialDemoTraces() : []
+  );
+  const [evalReport, setEvalReport] = useState<EvalSummary | null>(() =>
+    IS_DEMO_MODE ? getInitialDemoEvalReport() : null
+  );
   const [selectedTraceId, setSelectedTraceId] = useState<string | null>(null);
   const [loadingOps, setLoadingOps] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -149,13 +164,17 @@ export default function ControlCenterPage() {
               </Button>
             </>
           )}
-          <Badge variant={health?.status === "ok" ? "emerald" : "destructive"}>
+          <Badge variant={IS_DEMO_MODE || health?.status === "ok" ? "emerald" : "destructive"}>
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                health?.status === "ok" ? "bg-emerald-400" : "bg-rose-400"
+                IS_DEMO_MODE || health?.status === "ok" ? "bg-emerald-400" : "bg-rose-400"
               }`}
             />
-            {health?.status === "ok" ? "API Online" : "API Offline"}
+            {IS_DEMO_MODE
+              ? "Browser Mock · Online"
+              : health?.status === "ok"
+              ? "API Online"
+              : "API Offline"}
           </Badge>
           {health && (
             <>
