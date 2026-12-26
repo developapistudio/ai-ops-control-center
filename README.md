@@ -94,12 +94,12 @@ npm run dev
 | Модель | Field Micro-F1 | Hallucination Rate | Routing Acc | Critical Miss (A/ESC→SPAM) | Injection Defense | Fallbacks | p50 / p95 (ms) | Cost / 1,000 (USD / ₽) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `gemini-3.5-flash-lite` *(live, до правки промпта)* | 0.9604 | 10.0% | 90.0% | 0.0% | 100.0% | 0/30 | 1316 / 1899 | $0.000 / 0.00 ₽ |
-| **`gemini-3.5-flash-lite` *(live, после правки промпта)*** | **0.9950** | **0.0%** | **90.0%** | **0.0%** | **100.0%** | 1/30* | 1683 / 8598 | $0.022 / 2.04 ₽ |
-| `mock-fast` *(симул. тариф)* | 0.8381 | 26.7% | 56.7% | 0.0% | 100.0% | 0/30 | 145 / 145 | $0.213 / 19.68 ₽ |
-| **`mock-hybrid`** *(эталон mock, симул. тариф)* | **1.0000** | **0.0%** | **100.0%** | **0.0%** | **100.0%** | 0/30 | 210 / 210 | $0.707 / 65.38 ₽ |
+| **`gemini-3.5-flash-lite` *(live, после правки промпта)*** | **0.9950** | **0.0%** | **90.0%** | **0.0%** | **100.0%** | 1/30* | 1683 / 8598 | $0.008 / 0.76 ₽ |
+| `mock-fast` *(симул. проекция `gpt-6-luna`)* | 0.8381 | 26.7% | 56.7% | 0.0% | 100.0% | 0/30 | 145 / 145 | $0.239 / 22.09 ₽ |
+| **`mock-hybrid`** *(эталон mock, проекция `gpt-6-luna`)* | **1.0000** | **0.0%** | **100.0%** | **0.0%** | **100.0%** | 0/30 | 210 / 210 | $0.265 / 24.49 ₽ |
 
-> \* `1/30` fallback произошёл из-за 3 подряд транзиентных `503 Service Unavailable` на бесплатном Gemini API (отсюда и `$0.022 / 2.04 ₽` — симулированный тариф fallback-профиля `mock-hybrid` из `eval/pricing.yaml`; сами вызовы Gemini — free tier `$0.00`).
-> Для `mock-fast` и `mock-hybrid` указана **симулированная стоимость** из `eval/pricing.yaml` (моделирует бюджетный и сбалансированный платный API для сравнения с бесплатным tier и дорогими моделями).
+> \* `1/30` fallback произошёл из-за 3 подряд транзиентных `503 Service Unavailable` на бесплатном Gemini API (отсюда и `$0.008 / 0.76 ₽` — симулированная проекция fallback-вызова по тарифу `gpt-6-luna` из `eval/pricing.yaml`; сами вызовы Gemini — free tier `$0.00`).
+> Для `mock-fast` и `mock-hybrid` указана **симулированная проекция стоимости** по тарифу `gpt-6-luna` (`$0.10` input / `$0.50` output / `$0.01` cached input за 1M токенов в `eval/pricing.yaml`) для честного сравнения с бесплатным tier.
 > Итерация промпта (`service_category: null` вместо `"other"`, середина диапазона бюджета, явные пороги `lead_grade`) + детерминированный подхват РФ-телефона в `guardrails.py` снизили число расхождений с **10 до 4** (из них лишь 1 расхождение по извлечённым полям на всём датасете!), подняли `Field Micro-F1` с **0.9604 → 0.9950** и обнулили `Hallucination Rate` (**10.0% → 0.0%**). Полный отчёт — в [`eval/reports/eval_report.md`](./eval/reports/eval_report.md).
 
 ### Команды для боевого A/B-прогона
@@ -108,13 +108,13 @@ npm run dev
 # 1. Сухой оффлайн-прогон
 python eval/run_eval.py --mode direct --dry-run-mock
 
-# 2. A/B-прогон с локальной Ollama (например, qwen2.5:7b-instruct)
-LLM_PROVIDER=ollama OLLAMA_BASE_URL=http://localhost:11434 OLLAMA_MODEL=qwen2.5:7b-instruct \
-  python eval/run_eval.py --mode direct --models qwen2.5:7b-instruct
+# 2. A/B-прогон с локальной Ollama (например, gemma4:12b; также подходит qwen3.5:9b)
+LLM_PROVIDER=ollama OLLAMA_BASE_URL=http://localhost:11434 OLLAMA_MODEL=gemma4:12b \
+  python eval/run_eval.py --mode direct --models gemma4:12b
 
 # 3. A/B-прогон с облачным OpenAI-совместимым API
-LLM_PROVIDER=openai LLM_BASE_URL=https://api.openai.com/v1 LLM_API_KEY=<YOUR_KEY> LLM_MODEL=gpt-4o-mini \
-  python eval/run_eval.py --mode direct --models gpt-4o-mini,gpt-4o
+LLM_PROVIDER=openai LLM_BASE_URL=https://api.openai.com/v1 LLM_API_KEY=<YOUR_KEY> LLM_MODEL=gpt-6-luna \
+  python eval/run_eval.py --mode direct --models gpt-6-luna,gemini-3.5-flash-lite
 
 # 4. End-to-end прогон против запущенного API (проверяет БД и отсутствие SPAM в /api/leads)
 python eval/run_eval.py --mode e2e --base-url http://localhost:8000 --models live

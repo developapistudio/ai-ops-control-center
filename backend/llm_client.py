@@ -165,7 +165,12 @@ def get_usd_to_rub() -> float:
 
 def calculate_cost_usd(model_name: str, prompt_tokens: int, completion_tokens: int) -> float:
     models = (load_pricing().get("models") or {})
-    rate = models.get(model_name) or models.get("default") or {"input_per_1m_usd": 0.5, "output_per_1m_usd": 1.5}
+    rate = (
+        models.get(model_name)
+        or models.get("gpt-6-luna")
+        or models.get("default")
+        or {"input_per_1m_usd": 0.10, "output_per_1m_usd": 0.50}
+    )
     in_cost = (max(0, prompt_tokens) / 1_000_000.0) * float(rate.get("input_per_1m_usd", 0.0))
     out_cost = (max(0, completion_tokens) / 1_000_000.0) * float(rate.get("output_per_1m_usd", 0.0))
     return round(in_cost + out_cost, 8)
@@ -379,9 +384,9 @@ class UnifiedLLMClient:
         self.model = (
             model
             or (
-                os.getenv("LLM_MODEL", "gpt-4o-mini")
+                os.getenv("LLM_MODEL", "gpt-6-luna")
                 if self.provider == "openai"
-                else os.getenv("OLLAMA_MODEL", "qwen2.5:7b-instruct")
+                else os.getenv("OLLAMA_MODEL", "gemma4:12b")
                 if self.provider == "ollama"
                 else "mock-hybrid"
             )

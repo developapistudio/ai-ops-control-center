@@ -171,7 +171,7 @@ export default function ControlCenterPage() {
               }`}
             />
             {IS_DEMO_MODE
-              ? "Browser Mock · Online"
+              ? "Browser Demo · Ready"
               : health?.status === "ok"
               ? "API Online"
               : "API Offline"}

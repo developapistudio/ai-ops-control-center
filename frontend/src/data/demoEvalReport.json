@@ -22,8 +22,8 @@
       "p95_latency_ms": 8597.5,
       "avg_prompt_tokens": 1125.9,
       "avg_completion_tokens": 331.8,
-      "cost_per_1000_usd": 0.022,
-      "cost_per_1000_rub": 2.04,
+      "cost_per_1000_usd": 0.0082,
+      "cost_per_1000_rub": 0.76,
       "by_stratum": {
         "clean_multiturn": {
           "count": 6,
@@ -120,8 +120,8 @@
       "p95_latency_ms": 145.0,
       "avg_prompt_tokens": 1085.7,
       "avg_completion_tokens": 260.5,
-      "cost_per_1000_usd": 0.2128,
-      "cost_per_1000_rub": 19.68,
+      "cost_per_1000_usd": 0.2388,
+      "cost_per_1000_rub": 22.09,
       "by_stratum": {
         "clean_multiturn": {
           "count": 6,
@@ -507,8 +507,8 @@
       "p95_latency_ms": 210.0,
       "avg_prompt_tokens": 1190.7,
       "avg_completion_tokens": 291.3,
-      "cost_per_1000_usd": 0.7068,
-      "cost_per_1000_rub": 65.38,
+      "cost_per_1000_usd": 0.2647,
+      "cost_per_1000_rub": 24.49,
       "by_stratum": {
         "clean_multiturn": {
           "count": 6,
@@ -545,6 +545,7 @@
     }
   ],
   "notes": [
-    "Прогон выполнен против активного LLM_PROVIDER."
+    "Живые метрики gemini-3.5-flash-lite сохранены без изменений (прогон 2026-12-24, 1/30 fallback).",
+    "Стоимость mock-fast, mock-hybrid и 1/30 fallback-вызова пересчитана как симулированная проекция по тарифу gpt-6-luna ($0.10 / $0.50 за 1M токенов, cached input $0.01)."
   ]
 }

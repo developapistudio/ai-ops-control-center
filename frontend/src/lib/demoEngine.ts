@@ -180,7 +180,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       lead_grade: "ESCALATE",
       prompt_tokens: 468,
       completion_tokens: 214,
-      cost_usd: 0.000397,
+      cost_usd: 0.000154,
       latency_ms: 284,
       guardrail_triggered: true,
       used_fallback: false,
@@ -260,7 +260,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       lead_grade: "B",
       prompt_tokens: 492,
       completion_tokens: 238,
-      cost_usd: 0.000433,
+      cost_usd: 0.000168,
       latency_ms: 312,
       guardrail_triggered: false,
       used_fallback: false,
@@ -331,7 +331,7 @@ function buildSeedTraces(): AgentTraceRecord[] {
       lead_grade: "A",
       prompt_tokens: 526,
       completion_tokens: 262,
-      cost_usd: 0.000472,
+      cost_usd: 0.000184,
       latency_ms: 348,
       guardrail_triggered: false,
       used_fallback: false,
@@ -1142,7 +1142,7 @@ export async function demoPostIntake(request: IntakeRequest): Promise<IntakeResp
   const prompt_tokens = Math.max(120, Math.round((joined.length + 1100) / 3.1));
   const completion_tokens = Math.max(90, Math.round(JSON.stringify(result).length / 3.1));
   const cost_usd =
-    Math.round(((prompt_tokens / 1_000_000) * 0.3 + (completion_tokens / 1_000_000) * 1.2) * 1_000_000) /
+    Math.round(((prompt_tokens / 1_000_000) * 0.1 + (completion_tokens / 1_000_000) * 0.5) * 1_000_000) /
     1_000_000;
 
   const trace: AgentTraceRecord = {
